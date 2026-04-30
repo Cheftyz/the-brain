@@ -1,42 +1,45 @@
 @import "tailwindcss";
 
 @theme {
-  --color-glass: rgba(255, 255, 255, 0.04);
-  --color-glass-border: rgba(255, 255, 255, 0.08);
-  --color-glass-hover: rgba(255, 255, 255, 0.08);
-  --color-glass-active: rgba(255, 255, 255, 0.12);
-  --color-glass-strong: rgba(255, 255, 255, 0.1);
-  --color-surface: rgba(10, 10, 18, 1);
-  --color-surface-elevated: rgba(18, 18, 32, 0.9);
-  --color-accent: rgba(99, 102, 241, 1);
-  --color-accent-glow: rgba(99, 102, 241, 0.3);
-  --color-accent-soft: rgba(99, 102, 241, 0.12);
+  --color-glass: rgba(255, 255, 255, 0.03);
+  --color-glass-border: rgba(255, 255, 255, 0.06);
+  --color-glass-hover: rgba(255, 255, 255, 0.06);
+  --color-glass-active: rgba(255, 255, 255, 0.09);
+  --color-glass-strong: rgba(255, 255, 255, 0.08);
+  --color-surface: rgba(8, 5, 18, 1);
+  --color-surface-elevated: rgba(14, 10, 28, 0.95);
+  --color-surface-card: rgba(16, 12, 32, 0.7);
+  --color-accent: rgba(139, 92, 246, 1);
+  --color-accent-glow: rgba(139, 92, 246, 0.35);
+  --color-accent-soft: rgba(139, 92, 246, 0.1);
+  --color-accent-2: rgba(99, 102, 241, 1);
+  --color-accent-2-soft: rgba(99, 102, 241, 0.1);
+  --color-warm: rgba(251, 146, 60, 1);
+  --color-warm-soft: rgba(251, 146, 60, 0.1);
+  --color-warm-glow: rgba(251, 146, 60, 0.2);
   --color-success: rgba(52, 211, 153, 1);
-  --color-success-soft: rgba(52, 211, 153, 0.12);
+  --color-success-soft: rgba(52, 211, 153, 0.1);
   --color-warning: rgba(251, 191, 36, 1);
-  --color-warning-soft: rgba(251, 191, 36, 0.12);
+  --color-warning-soft: rgba(251, 191, 36, 0.1);
   --color-danger: rgba(248, 113, 113, 1);
-  --color-danger-soft: rgba(248, 113, 113, 0.12);
-  --color-text-primary: rgba(255, 255, 255, 0.95);
-  --color-text-secondary: rgba(255, 255, 255, 0.55);
-  --color-text-muted: rgba(255, 255, 255, 0.3);
+  --color-danger-soft: rgba(248, 113, 113, 0.1);
+  --color-text-primary: rgba(255, 255, 255, 0.92);
+  --color-text-secondary: rgba(255, 255, 255, 0.5);
+  --color-text-muted: rgba(255, 255, 255, 0.25);
   --color-twitch: rgba(145, 70, 255, 1);
-  --color-twitch-soft: rgba(145, 70, 255, 0.12);
-  --color-youtube: rgba(255, 0, 0, 1);
-  --color-youtube-soft: rgba(255, 0, 0, 0.12);
+  --color-twitch-soft: rgba(145, 70, 255, 0.1);
+  --color-youtube: rgba(255, 50, 50, 1);
+  --color-youtube-soft: rgba(255, 50, 50, 0.1);
   --color-amazon: rgba(255, 153, 0, 1);
-  --color-amazon-soft: rgba(255, 153, 0, 0.12);
-  --color-scraper: rgba(0, 210, 255, 1);
-  --color-scraper-soft: rgba(0, 210, 255, 0.12);
+  --color-amazon-soft: rgba(255, 153, 0, 0.1);
+  --color-scraper: rgba(56, 189, 248, 1);
+  --color-scraper-soft: rgba(56, 189, 248, 0.1);
   --color-leads: rgba(16, 185, 129, 1);
-  --color-leads-soft: rgba(16, 185, 129, 0.12);
+  --color-leads-soft: rgba(16, 185, 129, 0.1);
+  --color-divider: rgba(139, 92, 246, 0.08);
 }
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
+* { margin: 0; padding: 0; box-sizing: border-box; }
 
 html, body, #root {
   height: 100%;
@@ -45,7 +48,7 @@ html, body, #root {
 }
 
 body {
-  font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+  font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Inter', system-ui, sans-serif;
   background: var(--color-surface);
   color: var(--color-text-primary);
   -webkit-font-smoothing: antialiased;
@@ -53,94 +56,81 @@ body {
   letter-spacing: -0.01em;
 }
 
-::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar { width: 4px; height: 4px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.08); border-radius: 10px; }
-::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.15); }
+::-webkit-scrollbar-thumb { background: rgba(139, 92, 246, 0.15); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(139, 92, 246, 0.3); }
 
+/* ── Deep glass cards with purple tint ── */
 .glass-card {
-  background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%);
-  backdrop-filter: blur(24px) saturate(1.2);
-  -webkit-backdrop-filter: blur(24px) saturate(1.2);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(
+    135deg,
+    rgba(139, 92, 246, 0.06) 0%,
+    rgba(99, 102, 241, 0.03) 40%,
+    rgba(255, 255, 255, 0.02) 100%
+  );
+  backdrop-filter: blur(40px) saturate(1.4);
+  -webkit-backdrop-filter: blur(40px) saturate(1.4);
+  border: 1px solid rgba(139, 92, 246, 0.1);
   border-radius: 20px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.4),
+    0 0 0 0.5px rgba(139, 92, 246, 0.08) inset,
+    0 1px 0 rgba(255, 255, 255, 0.03) inset;
 }
 
 .glass-card-sm {
-  background: linear-gradient(135deg, rgba(255,255,255,0.04) 0%, rgba(255,255,255,0.01) 100%);
-  backdrop-filter: blur(16px) saturate(1.1);
-  -webkit-backdrop-filter: blur(16px) saturate(1.1);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: 14px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  background: linear-gradient(
+    135deg,
+    rgba(139, 92, 246, 0.05) 0%,
+    rgba(255, 255, 255, 0.015) 100%
+  );
+  backdrop-filter: blur(24px) saturate(1.2);
+  -webkit-backdrop-filter: blur(24px) saturate(1.2);
+  border: 1px solid rgba(139, 92, 246, 0.08);
+  border-radius: 16px;
+  box-shadow:
+    0 4px 20px rgba(0, 0, 0, 0.3),
+    0 1px 0 rgba(255, 255, 255, 0.02) inset;
 }
 
 .glass-card-xs {
-  background: rgba(255, 255, 255, 0.03);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  border-radius: 10px;
+  background: rgba(139, 92, 246, 0.04);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(139, 92, 246, 0.06);
+  border-radius: 12px;
 }
 
+/* ── Mesh background with purple waves ── */
 .bg-mesh {
   background:
-    radial-gradient(ellipse at 15% 50%, rgba(99, 102, 241, 0.06) 0%, transparent 50%),
-    radial-gradient(ellipse at 85% 15%, rgba(139, 92, 246, 0.05) 0%, transparent 50%),
-    radial-gradient(ellipse at 50% 90%, rgba(59, 130, 246, 0.04) 0%, transparent 50%),
-    radial-gradient(ellipse at 70% 60%, rgba(236, 72, 153, 0.03) 0%, transparent 40%),
-    var(--color-surface);
+    radial-gradient(ellipse at 10% 40%, rgba(139, 92, 246, 0.12) 0%, transparent 50%),
+    radial-gradient(ellipse at 90% 10%, rgba(99, 102, 241, 0.08) 0%, transparent 45%),
+    radial-gradient(ellipse at 50% 100%, rgba(139, 92, 246, 0.06) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 70%, rgba(251, 146, 60, 0.04) 0%, transparent 35%),
+    linear-gradient(180deg, rgba(8, 5, 18, 1) 0%, rgba(12, 8, 24, 1) 50%, rgba(8, 5, 18, 1) 100%);
 }
 
+/* ── Glows ── */
 .glow-accent {
-  box-shadow: 0 0 24px var(--color-accent-glow), 0 0 80px rgba(99, 102, 241, 0.08);
+  box-shadow: 0 0 30px rgba(139, 92, 246, 0.3), 0 0 80px rgba(139, 92, 246, 0.1);
 }
-
 .glow-sm {
-  box-shadow: 0 0 12px rgba(99, 102, 241, 0.15);
+  box-shadow: 0 0 16px rgba(139, 92, 246, 0.2);
+}
+.glow-warm {
+  box-shadow: 0 0 20px rgba(251, 146, 60, 0.2);
 }
 
-@keyframes progress-pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.6; }
-}
-.progress-active { animation: progress-pulse 2s ease-in-out infinite; }
-
-@keyframes pulse-dot {
-  0%, 100% { transform: scale(1); opacity: 1; }
-  50% { transform: scale(1.8); opacity: 0.4; }
-}
-.pulse-dot { animation: pulse-dot 2s ease-in-out infinite; }
-
-@keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
-}
-.shimmer {
-  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.04) 50%, transparent 100%);
-  background-size: 200% 100%;
-  animation: shimmer 3s ease-in-out infinite;
-}
-
-@keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-4px); }
-}
-.float { animation: float 3s ease-in-out infinite; }
-
-@keyframes glow-pulse {
-  0%, 100% { box-shadow: 0 0 20px rgba(99, 102, 241, 0.2); }
-  50% { box-shadow: 0 0 40px rgba(99, 102, 241, 0.4); }
-}
-.glow-pulse { animation: glow-pulse 3s ease-in-out infinite; }
-
+/* ── Gradient text ── */
 .gradient-text {
-  background: linear-gradient(135deg, #818cf8 0%, #c084fc 50%, #f472b6 100%);
+  background: linear-gradient(135deg, #a78bfa 0%, #c084fc 40%, #fb923c 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
+/* ── Stat card glow border ── */
 .stat-glow {
   position: relative;
 }
@@ -150,9 +140,52 @@ body {
   inset: -1px;
   border-radius: inherit;
   padding: 1px;
-  background: linear-gradient(135deg, rgba(99, 102, 241, 0.3), transparent, rgba(139, 92, 246, 0.2));
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.25), transparent 60%, rgba(251, 146, 60, 0.15));
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
   pointer-events: none;
+}
+
+/* ── Section dividers ── */
+.section-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(139, 92, 246, 0.15), rgba(251, 146, 60, 0.08), transparent);
+}
+
+/* ── Animations ── */
+@keyframes progress-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+.progress-active { animation: progress-pulse 2s ease-in-out infinite; }
+
+@keyframes pulse-dot {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(2); opacity: 0.3; }
+}
+.pulse-dot { animation: pulse-dot 2.5s ease-in-out infinite; }
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.shimmer {
+  background: linear-gradient(90deg, transparent 0%, rgba(139, 92, 246, 0.05) 50%, transparent 100%);
+  background-size: 200% 100%;
+  animation: shimmer 4s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+.float { animation: float 4s ease-in-out infinite; }
+
+/* ── Progress bar gradient ── */
+.progress-gradient {
+  background: linear-gradient(90deg, #8b5cf6, #a78bfa, #c084fc);
+}
+.progress-warm {
+  background: linear-gradient(90deg, #8b5cf6, #fb923c);
 }

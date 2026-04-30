@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { MessageSquare, Send, Plug, Settings2, Circle, ChevronDown, Wifi, WifiOff, Zap, Shield } from 'lucide-react'
+import { MessageSquare, Send, Plug, Circle, Wifi, WifiOff, Zap, Shield } from 'lucide-react'
 import { useState } from 'react'
 import type { AITeamMember } from '@/types'
 import { AI_PROVIDERS, sendToAI, type AIProvider } from '@/services/api'

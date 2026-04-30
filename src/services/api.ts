@@ -1,4 +1,7 @@
-const getEnv = (key: string) => (import.meta as Record<string, unknown> & { env: Record<string, string> }).env[key] || ''
+const getEnv = (key: string): string => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return (import.meta as any).env?.[key] || ''
+}
 
 export const API_KEYS = {
   get anthropic() { return getEnv('VITE_ANTHROPIC_API_KEY') },
@@ -34,12 +37,18 @@ export const AI_PROVIDERS: AIProvider[] = [
   { id: 'grok', name: 'xAI', model: 'Grok 3', status: 'disconnected', icon: '🅧', capabilities: ['analysis', 'real-time-data'] },
 ]
 
-export async function sendToAI(providerId: string, message: string): Promise<string> {
+export async function sendToAI(providerId: string, message: string, systemPrompt?: string): Promise<string> {
   const provider = AI_PROVIDERS.find(p => p.id === providerId)
   if (!provider) throw new Error('Provider not found')
 
   if (providerId.startsWith('claude')) {
     if (!API_KEYS.anthropic) return '[Connect your Anthropic API key in .env to enable Claude]'
+    const body: Record<string, unknown> = {
+      model: providerId === 'claude-opus' ? 'claude-opus-4-5' : providerId === 'claude-sonnet' ? 'claude-sonnet-4-5' : 'claude-haiku-4-5',
+      max_tokens: 2048,
+      messages: [{ role: 'user', content: message }],
+    }
+    if (systemPrompt) body.system = systemPrompt
     const res = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: {
@@ -48,11 +57,7 @@ export async function sendToAI(providerId: string, message: string): Promise<str
         'anthropic-version': '2023-06-01',
         'anthropic-dangerous-direct-browser-access': 'true',
       },
-      body: JSON.stringify({
-        model: providerId === 'claude-opus' ? 'claude-opus-4-6' : providerId === 'claude-sonnet' ? 'claude-sonnet-4-6' : 'claude-haiku-4-5-20251001',
-        max_tokens: 1024,
-        messages: [{ role: 'user', content: message }],
-      }),
+      body: JSON.stringify(body),
     })
     const data = await res.json()
     return data.content?.[0]?.text || data.error?.message || 'No response'
@@ -60,13 +65,16 @@ export async function sendToAI(providerId: string, message: string): Promise<str
 
   if (providerId.startsWith('gpt')) {
     if (!API_KEYS.openai) return '[Connect your OpenAI API key in .env to enable GPT]'
+    const messages: { role: string; content: string }[] = []
+    if (systemPrompt) messages.push({ role: 'system', content: systemPrompt })
+    messages.push({ role: 'user', content: message })
     const res = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${API_KEYS.openai}` },
       body: JSON.stringify({
         model: providerId === 'gpt4o' ? 'gpt-4o' : 'gpt-4o-mini',
-        messages: [{ role: 'user', content: message }],
-        max_tokens: 1024,
+        messages,
+        max_tokens: 2048,
       }),
     })
     const data = await res.json()
@@ -75,11 +83,14 @@ export async function sendToAI(providerId: string, message: string): Promise<str
 
   if (providerId.startsWith('gemini')) {
     if (!API_KEYS.gemini) return '[Connect your Google API key in .env to enable Gemini]'
-    const model = providerId === 'gemini-pro' ? 'gemini-2.5-pro-preview-06-05' : 'gemini-2.5-flash-preview-05-20'
+    const model = providerId === 'gemini-pro' ? 'gemini-2.0-flash-exp' : 'gemini-2.0-flash-exp'
+    const contents: { role?: string; parts: { text: string }[] }[] = []
+    if (systemPrompt) contents.push({ parts: [{ text: systemPrompt }] })
+    contents.push({ parts: [{ text: message }] })
     const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${API_KEYS.gemini}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ contents: [{ parts: [{ text: message }] }] }),
+      body: JSON.stringify({ contents }),
     })
     const data = await res.json()
     return data.candidates?.[0]?.content?.parts?.[0]?.text || data.error?.message || 'No response'

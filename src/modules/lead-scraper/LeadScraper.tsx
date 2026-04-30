@@ -17,18 +17,8 @@ import {
   CheckCircle2,
   Sparkles,
   Link,
-  Globe,
 } from 'lucide-react'
 import type { Lead } from '@/types'
-
-const MOCK_LEADS: Lead[] = [
-  { id: '1', name: 'Sarah Chen', email: 's.chen@techcorp.com', company: 'TechCorp', title: 'VP of Engineering', location: 'San Francisco, CA', industry: 'SaaS', source: 'LinkedIn', score: 92, status: 'qualified', linkedin: 'linkedin.com/in/sarachen' },
-  { id: '2', name: 'Marcus Johnson', email: 'm.johnson@growthco.io', company: 'GrowthCo', title: 'Head of Marketing', location: 'New York, NY', industry: 'Marketing', source: 'Apollo', score: 87, status: 'new', phone: '+1 555-0123' },
-  { id: '3', name: 'Emily Rodriguez', email: 'emily@startupxyz.com', company: 'StartupXYZ', title: 'Founder & CEO', location: 'Austin, TX', industry: 'Fintech', source: 'LinkedIn', score: 95, status: 'contacted' },
-  { id: '4', name: 'David Kim', email: 'd.kim@enterprise.com', company: 'Enterprise Inc', title: 'Director of Sales', location: 'Chicago, IL', industry: 'Enterprise', source: 'Web Scrape', score: 78, status: 'new' },
-  { id: '5', name: 'Jessica Park', email: 'j.park@digitalagency.co', company: 'Digital Agency', title: 'Operations Manager', location: 'Los Angeles, CA', industry: 'Agency', source: 'Apollo', score: 84, status: 'new', phone: '+1 555-0456' },
-  { id: '6', name: 'Alex Thompson', email: 'alex@innovate.io', company: 'Innovate Labs', title: 'CTO', location: 'Seattle, WA', industry: 'AI/ML', source: 'LinkedIn', score: 91, status: 'qualified', linkedin: 'linkedin.com/in/alexthompson' },
-]
 
 const STATUS_CONFIG = {
   new: { color: 'text-accent', bg: 'bg-accent-soft', label: 'New' },
@@ -50,18 +40,25 @@ function ScoreBar({ score }: { score: number }) {
 }
 
 export function LeadScraper() {
-  const [leads] = useState(MOCK_LEADS)
+  const [leads] = useState<Lead[]>([])
+
+  const qualified = leads.filter(l => l.status === 'qualified').length
+  const contacted = leads.filter(l => l.status === 'contacted').length
+  const converted = leads.filter(l => l.status === 'converted').length
+  const avgScore = leads.length > 0
+    ? (leads.reduce((s, l) => s + l.score, 0) / leads.length).toFixed(1)
+    : '—'
 
   return (
     <div className="flex-1 overflow-y-auto p-6 space-y-6">
       {/* Stats */}
       <div className="grid grid-cols-5 gap-4">
         {[
-          { icon: Users, label: 'Total Leads', value: '2,847', color: 'text-leads' },
-          { icon: Target, label: 'Qualified', value: '423', color: 'text-success' },
-          { icon: Mail, label: 'Contacted', value: '186', color: 'text-accent' },
-          { icon: CheckCircle2, label: 'Converted', value: '34', color: 'text-twitch' },
-          { icon: Star, label: 'Avg Score', value: '84.2', color: 'text-warning' },
+          { icon: Users, label: 'Total Leads', value: String(leads.length), color: 'text-leads' },
+          { icon: Target, label: 'Qualified', value: String(qualified), color: 'text-success' },
+          { icon: Mail, label: 'Contacted', value: String(contacted), color: 'text-accent' },
+          { icon: CheckCircle2, label: 'Converted', value: String(converted), color: 'text-twitch' },
+          { icon: Star, label: 'Avg Score', value: String(avgScore), color: 'text-warning' },
         ].map(({ icon: Icon, label, value, color }, i) => (
           <motion.div key={label} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }} className="glass-card p-4 stat-glow">
             <div className="flex items-center gap-2 mb-2">
@@ -122,6 +119,16 @@ export function LeadScraper() {
         </div>
 
         <div className="space-y-2">
+          {leads.length === 0 && (
+            <div className="flex flex-col items-center justify-center py-20 text-center glass-card">
+              <div className="w-14 h-14 rounded-2xl flex items-center justify-center mb-3"
+                style={{ background: 'rgba(16,185,129,0.08)', border: '1px solid rgba(16,185,129,0.15)' }}>
+                <UserSearch size={22} className="text-leads" />
+              </div>
+              <p className="text-[12px] font-semibold text-text-primary mb-1">No leads yet</p>
+              <p className="text-[10px] text-text-muted">Click AI Lead Finder or select a source above to start scraping leads.</p>
+            </div>
+          )}
           {leads.map((lead, i) => {
             const config = STATUS_CONFIG[lead.status]
             return (

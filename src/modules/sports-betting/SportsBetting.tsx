@@ -84,7 +84,9 @@ function PlayCard({ play, index }: { play: BettingPlay; index: number }) {
 
 export function SportsBetting({ plays }: SportsBettingProps) {
   const highConf = plays.filter(p => p.confidence === 'high').length
-  const avgEdge = (plays.reduce((s, p) => s + p.edge, 0) / plays.length).toFixed(1)
+  const avgEdge = plays.length > 0
+    ? (plays.reduce((s, p) => s + p.edge, 0) / plays.length).toFixed(1)
+    : '0.0'
 
   return (
     <div className="flex-1 overflow-y-auto p-6 space-y-6">
@@ -156,7 +158,18 @@ export function SportsBetting({ plays }: SportsBettingProps) {
 
       {/* Plays Grid */}
       <div className="grid grid-cols-2 gap-4">
-        {plays.map((play, i) => (
+        {plays.length === 0 ? (
+          <div className="col-span-2 flex flex-col items-center justify-center py-20 text-center glass-card">
+            <div className="w-14 h-14 rounded-2xl flex items-center justify-center mb-3"
+              style={{ background: 'rgba(139,92,246,0.08)', border: '1px solid rgba(139,92,246,0.15)' }}>
+              <BarChart3 size={22} className="text-accent" />
+            </div>
+            <p className="text-[12px] font-semibold text-text-primary mb-1">No plays found yet</p>
+            <p className="text-[10px] text-text-muted">
+              Add your <code className="text-accent">VITE_ODDS_API_KEY</code> to .env and click Run Scraper to find value plays.
+            </p>
+          </div>
+        ) : plays.map((play, i) => (
           <PlayCard key={play.id} play={play} index={i} />
         ))}
       </div>

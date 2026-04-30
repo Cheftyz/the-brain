@@ -1,58 +1,59 @@
-import { Search, Bell, Plus, Sparkles, Circle } from 'lucide-react'
+import { Search, Bell, Circle } from 'lucide-react'
 import type { TabId } from '@/types'
 
 const TAB_TITLES: Record<TabId, string> = {
-  dashboard: 'Agent Dashboard',
+  dashboard: 'Dashboard',
   'ai-hub': 'AI Hub',
-  twitch: 'Twitch Command Center',
-  youtube: 'YouTube Studio',
-  sports: 'Sports Betting Analytics',
+  twitch: 'Twitch',
+  youtube: 'YouTube',
+  sports: 'Sports Betting',
   'amazon-fba': 'Amazon FBA',
   'web-scraper': 'Web Scraper',
   'lead-scraper': 'Lead Scraper',
-  'pc-control': 'PC Remote Control',
+  'pc-control': 'PC Control',
   ventures: 'Ventures',
   homework: 'Homework',
 }
 
 interface HeaderProps {
   activeTab: TabId
+  activeAgents: number
 }
 
-export function Header({ activeTab }: HeaderProps) {
+export function Header({ activeTab, activeAgents }: HeaderProps) {
   return (
-    <header className="h-14 border-b border-glass-border flex items-center justify-between px-6 bg-glass/30 backdrop-blur-2xl flex-shrink-0">
+    <header className="h-[52px] flex items-center justify-between px-6 flex-shrink-0"
+      style={{
+        borderBottom: '1px solid rgba(139,92,246,0.06)',
+        background: 'rgba(8,5,18,0.6)',
+        backdropFilter: 'blur(40px)',
+      }}>
       <div className="flex items-center gap-3">
-        <h2 className="text-base font-semibold text-text-primary tracking-tight">
+        <h2 className="text-[14px] font-semibold text-text-primary tracking-tight">
           {TAB_TITLES[activeTab]}
         </h2>
-        <div className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-success-soft/60 text-success text-[10px] font-semibold">
-          <Circle size={5} className="fill-current" />
-          <span>5 agents active</span>
-        </div>
+        {activeAgents > 0 && (
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-semibold"
+            style={{ background: 'rgba(52,211,153,0.08)', color: 'rgb(52,211,153)' }}>
+            <Circle size={4} className="fill-current" />
+            {activeAgents} active
+          </div>
+        )}
       </div>
 
-      <div className="flex items-center gap-2.5">
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-glass border border-glass-border focus-within:border-accent/30 transition-colors">
-          <Search size={13} className="text-text-muted" />
-          <input
-            type="text"
-            placeholder="Search..."
-            className="bg-transparent outline-none text-xs text-text-primary placeholder-text-muted w-40"
-          />
-          <kbd className="text-[9px] text-text-muted bg-glass-hover px-1.5 py-0.5 rounded font-mono">
-            Ctrl+K
-          </kbd>
+      <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 px-3 py-[6px] rounded-xl text-text-muted"
+          style={{
+            background: 'rgba(139,92,246,0.04)',
+            border: '1px solid rgba(139,92,246,0.06)',
+          }}>
+          <Search size={12} />
+          <input type="text" placeholder="Search..." className="bg-transparent outline-none text-[11px] text-text-primary placeholder-text-muted w-32" />
+          <kbd className="text-[8px] text-text-muted px-1.5 py-0.5 rounded font-mono" style={{ background: 'rgba(139,92,246,0.08)' }}>Ctrl+K</kbd>
         </div>
-
-        <button className="p-2 rounded-xl hover:bg-glass-hover transition-colors text-text-secondary hover:text-text-primary relative cursor-pointer">
-          <Bell size={16} />
-          <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-accent rounded-full pulse-dot" />
-        </button>
-
-        <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-accent hover:bg-accent/90 text-white text-xs font-semibold transition-all hover:shadow-lg hover:shadow-accent/20 cursor-pointer">
-          <Plus size={12} />
-          <span>New Task</span>
+        <button className="p-2 rounded-xl hover:bg-glass-hover transition-colors text-text-muted relative cursor-pointer">
+          <Bell size={15} />
+          <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full pulse-dot" style={{ background: '#fb923c' }} />
         </button>
       </div>
     </header>

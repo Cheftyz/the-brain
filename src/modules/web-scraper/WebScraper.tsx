@@ -4,7 +4,6 @@ import {
   Globe,
   Play,
   Pause,
-  RotateCcw,
   Download,
   Plus,
   Database,
@@ -13,19 +12,9 @@ import {
   Code2,
   Layers,
   Zap,
-  Settings2,
-  Trash2,
   Eye,
 } from 'lucide-react'
 import type { ScraperJob } from '@/types'
-
-const MOCK_JOBS: ScraperJob[] = [
-  { id: '1', name: 'Competitor Pricing Monitor', url: 'amazon.com/category/*', status: 'running', progress: 72, pagesScraped: 1847, dataPoints: 14230, startedAt: '12 min ago', schedule: 'Every 6 hours' },
-  { id: '2', name: 'Social Media Trend Scraper', url: 'twitter.com/trending', status: 'running', progress: 45, pagesScraped: 523, dataPoints: 8940, startedAt: '5 min ago' },
-  { id: '3', name: 'Real Estate Listings', url: 'zillow.com/search/*', status: 'completed', progress: 100, pagesScraped: 3200, dataPoints: 25600, startedAt: '1 hr ago' },
-  { id: '4', name: 'Job Market Analysis', url: 'linkedin.com/jobs/*', status: 'paused', progress: 34, pagesScraped: 890, dataPoints: 4450, startedAt: '30 min ago' },
-  { id: '5', name: 'News Aggregator', url: 'news.google.com/*', status: 'queued', progress: 0, pagesScraped: 0, dataPoints: 0, startedAt: 'Queued' },
-]
 
 const STATUS_CONFIG = {
   running: { color: 'text-success', bg: 'bg-success-soft', label: 'Running' },
@@ -36,11 +25,29 @@ const STATUS_CONFIG = {
 }
 
 export function WebScraper() {
-  const [jobs] = useState(MOCK_JOBS)
+  const [jobs, setJobs] = useState<ScraperJob[]>([])
   const [url, setUrl] = useState('')
+  const [jobName, setJobName] = useState('')
 
   const totalDataPoints = jobs.reduce((s, j) => s + j.dataPoints, 0)
   const totalPages = jobs.reduce((s, j) => s + j.pagesScraped, 0)
+
+  const startScrape = () => {
+    if (!url.trim()) return
+    const newJob: ScraperJob = {
+      id: Date.now().toString(),
+      name: jobName.trim() || url,
+      url,
+      status: 'queued',
+      progress: 0,
+      pagesScraped: 0,
+      dataPoints: 0,
+      startedAt: 'Just now',
+    }
+    setJobs(prev => [newJob, ...prev])
+    setUrl('')
+    setJobName('')
+  }
 
   return (
     <div className="flex-1 overflow-y-auto p-6 space-y-6">
@@ -50,22 +57,39 @@ export function WebScraper() {
           <Zap size={16} className="text-scraper" />
           Quick Scrape
         </h3>
+        <div className="flex gap-3 mb-2">
+          <input
+            type="text"
+            value={jobName}
+            onChange={e => setJobName(e.target.value)}
+            placeholder="Job name (optional)"
+            className="w-48 px-3 py-2.5 rounded-xl text-sm text-text-primary outline-none"
+            style={{ background: 'rgba(139,92,246,0.05)', border: '1px solid rgba(139,92,246,0.1)' }}
+          />
+        </div>
         <div className="flex gap-3">
-          <div className="flex-1 flex items-center gap-2 px-4 py-3 rounded-xl bg-glass border border-glass-border focus-within:border-scraper/50 transition-colors">
-            <Globe size={16} className="text-text-muted" />
+          <div className="flex-1 flex items-center gap-2 px-4 py-3 rounded-xl"
+            style={{ background: 'rgba(56,189,248,0.04)', border: '1px solid rgba(56,189,248,0.12)' }}>
+            <Globe size={16} className="text-scraper" />
             <input
               type="text"
               value={url}
               onChange={e => setUrl(e.target.value)}
+              onKeyDown={e => e.key === 'Enter' && startScrape()}
               placeholder="Enter URL to scrape (e.g., https://example.com/products)"
-              className="flex-1 bg-transparent outline-none text-sm text-text-primary placeholder-text-muted"
+              className="flex-1 bg-transparent outline-none text-sm text-text-primary"
+              style={{ color: 'rgba(255,255,255,0.8)' }}
             />
           </div>
-          <button className="flex items-center gap-2 px-5 py-3 rounded-xl bg-scraper text-white font-medium text-sm hover:bg-scraper/90 transition-colors cursor-pointer">
+          <button
+            onClick={startScrape}
+            className="flex items-center gap-2 px-5 py-3 rounded-xl text-white font-medium text-sm transition-colors cursor-pointer"
+            style={{ background: 'linear-gradient(135deg, #38bdf8, #0ea5e9)' }}>
             <Play size={14} />
             Start Scrape
           </button>
-          <button className="flex items-center gap-2 px-4 py-3 rounded-xl bg-glass-hover text-text-secondary text-sm hover:text-text-primary transition-colors cursor-pointer">
+          <button className="flex items-center gap-2 px-4 py-3 rounded-xl text-text-secondary text-sm hover:text-text-primary transition-colors cursor-pointer"
+            style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.06)' }}>
             <Code2 size={14} />
             Advanced
           </button>
@@ -107,6 +131,16 @@ export function WebScraper() {
           </button>
         </div>
         <div className="space-y-3">
+          {jobs.length === 0 && (
+            <div className="flex flex-col items-center justify-center py-16 text-center glass-card">
+              <div className="w-14 h-14 rounded-2xl flex items-center justify-center mb-3"
+                style={{ background: 'rgba(56,189,248,0.08)', border: '1px solid rgba(56,189,248,0.15)' }}>
+                <Globe size={22} className="text-scraper" />
+              </div>
+              <p className="text-[12px] font-semibold text-text-primary mb-1">No scraper jobs yet</p>
+              <p className="text-[10px] text-text-muted">Enter a URL above and click Start Scrape to create your first job.</p>
+            </div>
+          )}
           {jobs.map((job, i) => {
             const config = STATUS_CONFIG[job.status]
             return (

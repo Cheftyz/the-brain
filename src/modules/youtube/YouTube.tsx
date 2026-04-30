@@ -20,14 +20,6 @@ import {
 } from 'lucide-react'
 import type { YouTubeVideo } from '@/types'
 
-const MOCK_VIDEOS: YouTubeVideo[] = [
-  { id: '1', title: 'How I Built an AI Empire From My Bedroom', status: 'published', views: '24.5K', likes: '1.2K' },
-  { id: '2', title: 'The Sports Betting Algorithm That Actually Works', status: 'published', views: '18.3K', likes: '980' },
-  { id: '3', title: 'Automating EVERYTHING with AI Agents', status: 'scheduled', views: '—', likes: '—', scheduledAt: 'Tomorrow 2:00 PM' },
-  { id: '4', title: 'Amazon FBA: Finding $10K/mo Products with AI', status: 'draft', views: '—', likes: '—' },
-  { id: '5', title: 'Building The Brain - Live Coding Session', status: 'processing', views: '—', likes: '—' },
-]
-
 const STATUS_CONFIG = {
   published: { color: 'text-success', bg: 'bg-success-soft', label: 'Live' },
   scheduled: { color: 'text-accent', bg: 'bg-accent-soft', label: 'Scheduled' },
@@ -36,18 +28,22 @@ const STATUS_CONFIG = {
 }
 
 export function YouTube() {
-  const [videos] = useState(MOCK_VIDEOS)
+  const [videos] = useState<YouTubeVideo[]>([])
 
   return (
     <div className="flex-1 overflow-y-auto p-6 space-y-6">
       {/* Channel Stats */}
+      <div className="glass-card p-4 flex items-center gap-3 text-[11px]" style={{ borderLeft: '3px solid rgba(255,50,50,0.4)' }}>
+        <Video size={14} className="text-youtube flex-shrink-0" />
+        <span className="text-text-muted">Add <code className="text-accent">VITE_YOUTUBE_API_KEY</code> to your <code className="text-accent">.env</code> file to load real channel stats and videos.</span>
+      </div>
       <div className="grid grid-cols-5 gap-4">
         {[
-          { icon: Users, label: 'Subscribers', value: '12.4K', trend: '+340 this week', color: 'text-youtube' },
-          { icon: Eye, label: 'Total Views', value: '1.2M', trend: '+45K this month', color: 'text-accent' },
-          { icon: Video, label: 'Videos', value: '47', trend: '3 scheduled', color: 'text-twitch' },
-          { icon: ThumbsUp, label: 'Avg Likes', value: '1.1K', trend: '+12%', color: 'text-success' },
-          { icon: TrendingUp, label: 'Watch Time', value: '8.2K hrs', trend: '+22%', color: 'text-warning' },
+          { icon: Users, label: 'Subscribers', value: '—', trend: 'Connect API', color: 'text-youtube' },
+          { icon: Eye, label: 'Total Views', value: '—', trend: 'Connect API', color: 'text-accent' },
+          { icon: Video, label: 'Videos', value: String(videos.length), trend: 'uploaded', color: 'text-twitch' },
+          { icon: ThumbsUp, label: 'Avg Likes', value: '—', trend: 'Connect API', color: 'text-success' },
+          { icon: TrendingUp, label: 'Watch Time', value: '—', trend: 'Connect API', color: 'text-warning' },
         ].map(({ icon: Icon, label, value, trend, color }, i) => (
           <motion.div
             key={label}
@@ -119,7 +115,16 @@ export function YouTube() {
             </div>
           </div>
           <div className="space-y-2">
-            {videos.map((video, i) => {
+            {videos.length === 0 ? (
+              <div className="flex flex-col items-center justify-center py-16 text-center">
+                <div className="w-14 h-14 rounded-2xl flex items-center justify-center mb-3"
+                  style={{ background: 'rgba(255,50,50,0.08)', border: '1px solid rgba(255,50,50,0.15)' }}>
+                  <Video size={22} className="text-youtube" />
+                </div>
+                <p className="text-[12px] font-semibold text-text-primary mb-1">No videos yet</p>
+                <p className="text-[10px] text-text-muted">Connect your YouTube API key to sync your channel, or upload a video to get started.</p>
+              </div>
+            ) : videos.map((video, i) => {
               const config = STATUS_CONFIG[video.status]
               return (
                 <motion.div
@@ -129,7 +134,8 @@ export function YouTube() {
                   transition={{ delay: i * 0.05 }}
                   className="flex items-center gap-4 px-4 py-3 rounded-xl hover:bg-glass-hover transition-colors"
                 >
-                  <div className="w-24 h-14 rounded-lg bg-glass-strong flex items-center justify-center flex-shrink-0">
+                  <div className="w-24 h-14 rounded-lg flex items-center justify-center flex-shrink-0"
+                    style={{ background: 'rgba(255,255,255,0.04)' }}>
                     <Play size={16} className="text-text-muted" />
                   </div>
                   <div className="flex-1 min-w-0">
