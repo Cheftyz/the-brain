@@ -41,4 +41,23 @@ contextBridge.exposeInMainWorld('electronAPI', {
   onNavigate: (callback) => {
     ipcRenderer.on('navigate', (_event, tab) => callback(tab))
   },
+
+  // ── Video Performance Analyzer ─────────────────────────────────────────────
+  pickVideoFile: () => ipcRenderer.invoke('video-pick-file'),
+
+  analyzeVideo: (videoInput, callbacks) => {
+    const { onLog, onProgress } = callbacks || {}
+
+    const logHandler = (_event, msg) => onLog?.(msg)
+    const progressHandler = (_event, chunk) => onProgress?.(chunk)
+
+    ipcRenderer.on('video-analyze-log', logHandler)
+    ipcRenderer.on('video-analyze-progress', progressHandler)
+
+    return ipcRenderer.invoke('video-analyze', videoInput).then(result => {
+      ipcRenderer.removeListener('video-analyze-log', logHandler)
+      ipcRenderer.removeListener('video-analyze-progress', progressHandler)
+      return result
+    })
+  },
 })

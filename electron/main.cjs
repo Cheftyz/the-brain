@@ -1,5 +1,6 @@
-const { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain } = require('electron')
+const { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain, dialog } = require('electron')
 const path = require('path')
+const { spawn } = require('child_process')
 
 let mainWindow
 let tray
@@ -302,6 +303,89 @@ ipcMain.handle('fba-scout-stop', () => {
     fbaScoutBrowser = null
   }
   return { stopped: true }
+})
+
+// ── Video Performance Analyzer IPC ─────────────────────────────────────────
+
+// Path to the Python script (relative to project root)
+function getScriptPath() {
+  const base = app.isPackaged
+    ? path.join(process.resourcesPath, 'scripts', 'video-performance-analyzer', 'analyze_video.py')
+    : path.join(__dirname, '..', 'scripts', 'video-performance-analyzer', 'analyze_video.py')
+  return base
+}
+
+// Try to find a Python executable
+function findPython() {
+  const candidates = [
+    process.env.PYTHON_PATH,
+    'python',
+    'python3',
+    'py',
+  ].filter(Boolean)
+  return candidates[0] // spawn will fail gracefully if not found
+}
+
+// Open file picker dialog
+ipcMain.handle('video-pick-file', async () => {
+  const result = await dialog.showOpenDialog(mainWindow, {
+    title: 'Select Video File',
+    filters: [{ name: 'Video', extensions: ['mp4', 'mov', 'webm', 'avi', 'mkv'] }],
+    properties: ['openFile'],
+  })
+  return result.canceled ? null : result.filePaths[0]
+})
+
+// Run the analysis
+ipcMain.handle('video-analyze', async (event, videoInput) => {
+  const scriptPath = getScriptPath()
+  const python = findPython()
+
+  return new Promise((resolve) => {
+    let stdout = ''
+    let stderr = ''
+
+    const proc = spawn(python, [scriptPath, videoInput], {
+      cwd: path.dirname(path.dirname(path.dirname(scriptPath))), // project root
+    })
+
+    proc.stdout.on('data', (chunk) => {
+      stdout += chunk.toString()
+      // Stream progress lines to renderer
+      mainWindow.webContents.send('video-analyze-progress', chunk.toString())
+    })
+
+    proc.stderr.on('data', (chunk) => {
+      stderr += chunk.toString()
+      // Progress/status messages come through stderr
+      mainWindow.webContents.send('video-analyze-log', chunk.toString().trim())
+    })
+
+    proc.on('close', (code) => {
+      if (code === 0 && stdout.length > 0) {
+        resolve({ success: true, result: stdout })
+      } else {
+        // Check for common errors
+        if (stderr.includes('not installed') || stderr.includes('ModuleNotFoundError')) {
+          resolve({ success: false, error: 'google-genai not installed. Run: pip install google-genai', stderr })
+        } else if (stderr.includes('GEMINI_API_KEY')) {
+          resolve({ success: false, error: 'Add VITE_GEMINI_API_KEY to your .env file', stderr })
+        } else if (stderr.includes('not found') && code !== 0 && stdout === '') {
+          resolve({ success: false, error: `Python not found. Install Python 3.9+ and ensure it's in your PATH.`, stderr })
+        } else {
+          resolve({ success: false, error: stderr || `Process exited with code ${code}`, stderr })
+        }
+      }
+    })
+
+    proc.on('error', (err) => {
+      if (err.code === 'ENOENT') {
+        resolve({ success: false, error: 'Python not found. Install Python 3.9+ and ensure it\'s in your PATH.' })
+      } else {
+        resolve({ success: false, error: err.message })
+      }
+    })
+  })
 })
 
 // ── App lifecycle ───────────────────────────────────────────────────────────
